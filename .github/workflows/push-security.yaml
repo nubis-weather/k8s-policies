@@ -1,0 +1,63 @@
+name: Push security
+
+on:
+  push:
+    branches: [main]
+    # The shared workflows refuse to publish a commit when main has a later
+    # change outside .github, so every such change starts a run.
+    paths-ignore:
+      - .github/**
+  workflow_dispatch:
+
+permissions: {}
+
+# A run from another branch fails; its own group keeps it from replacing a
+# queued run on main.
+concurrency:
+  group: push-security-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    uses: nubis-weather/.github/.github/workflows/push-artifact.yaml@2555c7184c4c0c24f4dd3cd6282b94c5dfde21f2 # v6.4.0
+    permissions:
+      contents: read
+      packages: write
+    with:
+      path: security
+      repository: ghcr.io/${{ github.repository }}/security
+      tag: main-${{ github.sha }}
+      diff-tag: main
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    steps:
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign the artifact unless already signed by this workflow
+        env:
+          REPOSITORY: ghcr.io/${{ github.repository }}/security
+          DIGEST: ${{ needs.package.outputs.digest }}
+        run: |
+          if ! cosign verify \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "https://github.com/${GITHUB_WORKFLOW_REF}" \
+            "$REPOSITORY@$DIGEST"; then
+            cosign sign --yes "$REPOSITORY@$DIGEST"
+          fi
+      - uses: nubis-weather/.github/actions/tag-artifact@2555c7184c4c0c24f4dd3cd6282b94c5dfde21f2 # v6.4.0
+        with:
+          repository: ghcr.io/${{ github.repository }}/security
+          digest: ${{ needs.package.outputs.digest }}
+          commit: ${{ github.sha }}
+          tags: main

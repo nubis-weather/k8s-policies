@@ -1,0 +1,43 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# A newer push to a pull request cancels the run of the one before.
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  actions:
+    uses: nubis-weather/.github/.github/workflows/validate.yaml@2555c7184c4c0c24f4dd3cd6282b94c5dfde21f2 # v6.4.0
+    permissions:
+      contents: read
+    with:
+      kind: actions
+
+  documents:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # On a pull request HEAD is its merge commit, and HEAD^1 the base.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          enable-cache: false
+      - name: Validate the documents
+        if: github.event_name != 'pull_request'
+        run: ./scripts/validate.py
+      - name: Validate the documents and the end dates of the changed ones
+        if: github.event_name == 'pull_request'
+        run: ./scripts/validate.py --base HEAD^1

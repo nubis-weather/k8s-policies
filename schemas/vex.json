@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VEX statements",
+  "description": "OpenVEX v0.2.0 documents as Flux Scanner applies them. Shares the definitions of the accepted-risks schema of Flux Scanner.",
+  "type": "object",
+  "required": ["@context", "@id", "author", "timestamp", "version", "statements"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "@context": { "const": "https://openvex.dev/ns/v0.2.0" },
+    "@id": { "type": "string", "minLength": 1 },
+    "author": { "$ref": "https://fluxcd.controlplane.io/accepted-risks/v1/schema.json#/$defs/author" },
+    "role": { "type": "string" },
+    "timestamp": { "$ref": "https://fluxcd.controlplane.io/accepted-risks/v1/schema.json#/$defs/instant" },
+    "last_updated": { "$ref": "https://fluxcd.controlplane.io/accepted-risks/v1/schema.json#/$defs/instant" },
+    "version": { "type": "integer", "minimum": 1 },
+    "tooling": { "type": "string" },
+    "statements": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/statement" }
+    }
+  },
+  "$defs": {
+    "statement": {
+      "type": "object",
+      "required": ["vulnerability", "products", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "@id": { "type": "string", "minLength": 1 },
+        "vulnerability": { "$ref": "https://fluxcd.controlplane.io/accepted-risks/v1/schema.json#/$defs/vulnerability" },
+        "timestamp": { "$ref": "https://fluxcd.controlplane.io/accepted-risks/v1/schema.json#/$defs/instant" },
+        "products": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "https://fluxcd.controlplane.io/accepted-risks/v1/schema.json#/$defs/product" }
+        },
+        "status": { "enum": ["not_affected", "fixed", "affected", "under_investigation"] },
+        "justification": {
+          "enum": [
+            "component_not_present",
+            "vulnerable_code_not_present",
+            "vulnerable_code_not_in_execute_path",
+            "vulnerable_code_cannot_be_controlled_by_adversary",
+            "inline_mitigations_already_exist"
+          ]
+        },
+        "impact_statement": {
+          "$ref": "https://fluxcd.controlplane.io/accepted-risks/v1/schema.json#/$defs/nonblank",
+          "maxLength": 1024
+        },
+        "action_statement": { "$ref": "https://fluxcd.controlplane.io/accepted-risks/v1/schema.json#/$defs/nonblank" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "not_affected" } }, "required": ["status"] },
+          "then": { "anyOf": [{ "required": ["justification"] }, { "required": ["impact_statement"] }] },
+          "else": { "properties": { "justification": false } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "affected" } }, "required": ["status"] },
+          "then": { "required": ["action_statement"] }
+        }
+      ]
+    }
+  }
+}
