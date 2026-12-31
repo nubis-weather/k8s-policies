@@ -16,8 +16,7 @@ This file has only the rules of this repository.
 security/
 ├── vex/              # OpenVEX documents
 └── accepted-risks/   # accepted-risk documents
-schemas/vex.json      # what an OpenVEX document may hold here
-scripts/validate.py   # the checks of a pull request
+schemas/              # the published schemas of both formats, updated by a workflow
 ```
 
 - One file per image in each directory, named after the last segment of the
@@ -35,9 +34,13 @@ scripts/validate.py   # the checks of a pull request
 One decision per pull request. Its description has the finding as the report
 shows it, the evidence for the decision and what was not verified.
 
-`./scripts/validate.py` checks every document and needs
-[uv](https://docs.astral.sh/uv/). On a pull request the `documents` check also
-rejects a changed file that holds an expired risk: renew or remove the entry.
+The `documents` check validates every document against its schema. The same
+locally, with [uv](https://docs.astral.sh/uv/):
+
+```sh
+uvx check-jsonschema --schemafile schemas/openvex.json security/vex/<image>.json
+uvx check-jsonschema --schemafile schemas/accepted-risks.json security/accepted-risks/<image>.json
+```
 
 ## Delivery
 

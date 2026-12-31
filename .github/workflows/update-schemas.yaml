@@ -1,0 +1,62 @@
+name: Update schemas
+
+on:
+  schedule:
+    - cron: "0 6 1,15 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-schemas
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      # OpenVEX fixes its schema on main, without a release. The schema of
+      # Flux Scanner is the one of its latest release.
+      - name: Download the schemas
+        id: download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          openvex=$(gh api repos/openvex/spec/commits/main --jq .sha)
+          scanner=$(gh api repos/controlplaneio-fluxcd/flux-scanner/releases/latest --jq .tag_name)
+          raw=https://raw.githubusercontent.com
+          curl -fsSL --retry 3 -o schemas/openvex.json \
+            "$raw/openvex/spec/$openvex/openvex_json_schema.json"
+          curl -fsSL --retry 3 -o schemas/accepted-risks.json \
+            "$raw/controlplaneio-fluxcd/flux-scanner/$scanner/docs/schemas/accepted-risks-v1.json"
+          jq -e '."$schema"' schemas/openvex.json schemas/accepted-risks.json
+          echo "openvex=$openvex" >> "$GITHUB_OUTPUT"
+          echo "scanner=$scanner" >> "$GITHUB_OUTPUT"
+      # The checks do not run on a pull request opened with the workflow's
+      # own token.
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ secrets.AGENT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          token: ${{ steps.app.outputs.token }}
+          base: main
+          branch: update-schemas
+          add-paths: schemas
+          commit-message: Update the schemas
+          signoff: true
+          title: Update the schemas
+          body: |
+            - `openvex.json` from openvex/spec at ${{ steps.download.outputs.openvex }}
+            - `accepted-risks.json` from controlplaneio-fluxcd/flux-scanner ${{ steps.download.outputs.scanner }}

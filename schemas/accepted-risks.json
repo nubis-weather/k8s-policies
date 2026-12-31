@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fluxcd.controlplane.io/accepted-risks/v1/schema.json",
+  "title": "Accepted risks",
+  "description": "Vulnerabilities that are real and are accepted until an instant. The header follows OpenVEX v0.2.0. The controller validates package URLs more strictly and checks that expires is after the timestamp in effect and at most 366 days after it.",
+  "type": "object",
+  "required": ["@context", "author", "timestamp", "accepted_risks"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Address of this schema, for editors. Not read by the controller.",
+      "type": "string"
+    },
+    "@context": {
+      "description": "Says that the document holds accepted risks, and in which version of the format.",
+      "const": "https://fluxcd.controlplane.io/accepted-risks/v1"
+    },
+    "@id": {
+      "description": "Identifier of the document, as in OpenVEX. Not read by the controller.",
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "description": "Who accepted the risks. An entry can name someone else.",
+      "$ref": "#/$defs/author"
+    },
+    "role": {
+      "description": "Role of the author, as in OpenVEX. Not read by the controller.",
+      "type": "string"
+    },
+    "timestamp": {
+      "description": "When the risks were accepted. An entry can have its own.",
+      "$ref": "#/$defs/instant"
+    },
+    "last_updated": {
+      "description": "When the document was last changed, as in OpenVEX. Not read by the controller.",
+      "$ref": "#/$defs/instant"
+    },
+    "version": {
+      "description": "Version of the document, as in OpenVEX. Not read by the controller.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "tooling": {
+      "description": "Tool that wrote the document, as in OpenVEX. Not read by the controller.",
+      "type": "string"
+    },
+    "accepted_risks": {
+      "description": "The accepted risks. The order has no meaning.",
+      "type": "array",
+      "maxItems": 10000,
+      "items": { "$ref": "#/$defs/acceptedRisk" }
+    }
+  },
+  "$defs": {
+    "acceptedRisk": {
+      "description": "One vulnerability, accepted in the products it names until it expires.",
+      "type": "object",
+      "required": ["vulnerability", "products", "reason", "expires"],
+      "additionalProperties": false,
+      "properties": {
+        "vulnerability": { "$ref": "#/$defs/vulnerability" },
+        "products": {
+          "description": "Where the risk is accepted. There is no way to write all images.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/product" }
+        },
+        "reason": {
+          "description": "Why the risk is accepted for now, and what ends it.",
+          "$ref": "#/$defs/nonblank",
+          "maxLength": 1024
+        },
+        "expires": {
+          "description": "The instant at which the finding is active again. The entry applies before it, not at it.",
+          "$ref": "#/$defs/instant"
+        },
+        "author": {
+          "description": "Who accepted this risk. Without it, the author of the document.",
+          "$ref": "#/$defs/author"
+        },
+        "timestamp": {
+          "description": "When this risk was accepted. The entry applies from this instant. Without it, the timestamp of the document.",
+          "$ref": "#/$defs/instant"
+        }
+      }
+    },
+    "vulnerability": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "The ID of the vulnerability, such as a CVE, or END-OF-LIFE for a distribution without support.",
+          "$ref": "#/$defs/vulnerabilityID"
+        },
+        "aliases": {
+          "description": "Other IDs of the same vulnerability.",
+          "type": "array",
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/vulnerabilityID" }
+        }
+      }
+    },
+    "vulnerabilityID": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "product": {
+      "description": "An image, with or without packages in it, or a package in every image.",
+      "type": "object",
+      "required": ["@id"],
+      "additionalProperties": false,
+      "properties": {
+        "@id": { "$ref": "#/$defs/packageURL" },
+        "subcomponents": {
+          "description": "The packages of the image the risk is accepted for. Without it, every package of the image that has the vulnerability.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["@id"],
+            "additionalProperties": false,
+            "properties": {
+              "@id": { "$ref": "#/$defs/packageURL" }
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": { "@id": { "type": "string", "pattern": "^pkg:[oO][cC][iI]/" } }
+      },
+      "then": {
+        "properties": {
+          "@id": {
+            "description": "pkg:oci/<name>, then an optional digest, then an optional repository_url. No tag, no namespace.",
+            "pattern": "^pkg:oci/[^/@?#]+(@[a-z0-9]+([+._-][a-z0-9]+)*(:|%3[Aa])[0-9a-f]+)?(\\?repository_url=[^&#]+)?$"
+          }
+        }
+      },
+      "else": {
+        "description": "A package cannot have subcomponents.",
+        "properties": { "subcomponents": false }
+      }
+    },
+    "packageURL": {
+      "description": "A package URL. The controller parses it with the rules for OpenVEX products.",
+      "type": "string",
+      "pattern": "^pkg:[A-Za-z.+-][A-Za-z0-9.+-]*/[^?#]*[^@?#](\\?[^&#=]+=[^&#]+(&[^&#=]+=[^&#]+)*)?(#[\\s\\S]+)?$",
+      "not": { "pattern": "^[^@?#]*%2[fF]|#[\\s\\S]*%2[fF]" },
+      "maxLength": 512
+    },
+    "author": {
+      "$ref": "#/$defs/nonblank",
+      "maxLength": 256
+    },
+    "nonblank": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "[^\u0009-\u000d \u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]"
+    },
+    "instant": {
+      "description": "An RFC 3339 timestamp with a time zone, upper-case T and Z, and at most nine fractional digits. Leap seconds are not supported.",
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 64,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    }
+  }
+}
