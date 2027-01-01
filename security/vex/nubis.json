@@ -2,13 +2,11 @@
   "@context": "https://openvex.dev/ns/v0.2.0",
   "@id": "https://github.com/nubis-weather/k8s-policies/security/vex/nubis.json",
   "author": "platform-team",
-  "timestamp": "2027-01-01T15:12:00Z",
-  "version": 1,
+  "timestamp": "2027-01-01T16:17:00Z",
+  "version": 2,
   "statements": [
-    {"vulnerability": {"name": "CVE-2026-157324"}, "products": [{"@id": "pkg:oci/nubis?repository_url=ghcr.io/nubis-weather/nubis", "subcomponents": [{"@id": "pkg:apk/alpine/busybox@1.38.0-r9"}, {"@id": "pkg:apk/alpine/busybox-binsh@1.38.0-r9"}, {"@id": "pkg:apk/alpine/ssl_client@1.38.0-r9"}]}], "status": "not_affected", "justification": "vulnerable_code_not_in_execute_path", "impact_statement": "The app does not run busybox httpd."},
-    {"vulnerability": {"name": "CVE-2026-157325"}, "products": [{"@id": "pkg:oci/nubis?repository_url=ghcr.io/nubis-weather/nubis", "subcomponents": [{"@id": "pkg:apk/alpine/busybox@1.38.0-r9"}, {"@id": "pkg:apk/alpine/busybox-binsh@1.38.0-r9"}, {"@id": "pkg:apk/alpine/ssl_client@1.38.0-r9"}]}], "status": "not_affected", "justification": "vulnerable_code_not_in_execute_path", "impact_statement": "The app does not run busybox wget."},
-    {"vulnerability": {"name": "CVE-2026-120664"}, "products": [{"@id": "pkg:oci/nubis?repository_url=ghcr.io/nubis-weather/nubis", "subcomponents": [{"@id": "pkg:apk/alpine/libcrypto3@3.5.10-r0"}, {"@id": "pkg:apk/alpine/libssl3@3.5.10-r0"}]}], "status": "not_affected", "justification": "vulnerable_code_not_in_execute_path", "impact_statement": "The app is a static Go binary and does not load OpenSSL."},
-    {"timestamp": "2027-01-01T16:11:00Z", "vulnerability": {"name": "CVE-2026-157324"}, "products": [{"@id": "pkg:oci/nubis?repository_url=ghcr.io/nubis-weather/nubis", "subcomponents": [{"@id": "pkg:apk/alpine/busybox@1.38.0-r13"}, {"@id": "pkg:apk/alpine/busybox-binsh@1.38.0-r13"}, {"@id": "pkg:apk/alpine/ssl_client@1.38.0-r13"}]}], "status": "not_affected", "justification": "vulnerable_code_not_in_execute_path", "impact_statement": "The app does not run busybox httpd."},
-    {"timestamp": "2027-01-01T16:11:00Z", "vulnerability": {"name": "CVE-2026-157325"}, "products": [{"@id": "pkg:oci/nubis?repository_url=ghcr.io/nubis-weather/nubis", "subcomponents": [{"@id": "pkg:apk/alpine/busybox@1.38.0-r13"}, {"@id": "pkg:apk/alpine/busybox-binsh@1.38.0-r13"}, {"@id": "pkg:apk/alpine/ssl_client@1.38.0-r13"}]}], "status": "not_affected", "justification": "vulnerable_code_not_in_execute_path", "impact_statement": "The app does not run busybox wget."}
+    {"vulnerability": {"name": "CVE-2026-157324"}, "products": [{"@id": "pkg:oci/nubis?repository_url=ghcr.io/nubis-weather/nubis", "subcomponents": [{"@id": "pkg:apk/alpine/busybox"}, {"@id": "pkg:apk/alpine/busybox-binsh"}, {"@id": "pkg:apk/alpine/ssl_client"}]}], "status": "not_affected", "justification": "vulnerable_code_not_in_execute_path", "impact_statement": "The app does not run busybox httpd."},
+    {"vulnerability": {"name": "CVE-2026-157325"}, "products": [{"@id": "pkg:oci/nubis?repository_url=ghcr.io/nubis-weather/nubis", "subcomponents": [{"@id": "pkg:apk/alpine/busybox"}, {"@id": "pkg:apk/alpine/busybox-binsh"}, {"@id": "pkg:apk/alpine/ssl_client"}]}], "status": "not_affected", "justification": "vulnerable_code_not_in_execute_path", "impact_statement": "The app does not run busybox wget."},
+    {"vulnerability": {"name": "CVE-2026-120664"}, "products": [{"@id": "pkg:oci/nubis?repository_url=ghcr.io/nubis-weather/nubis", "subcomponents": [{"@id": "pkg:apk/alpine/libcrypto3"}, {"@id": "pkg:apk/alpine/libssl3"}]}], "status": "not_affected", "justification": "vulnerable_code_not_in_execute_path", "impact_statement": "The app is a static Go binary and does not load OpenSSL."}
   ]
 }
