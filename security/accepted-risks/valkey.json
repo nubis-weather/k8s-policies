@@ -1,0 +1,35 @@
+{
+  "@context": "https://fluxcd.controlplane.io/accepted-risks/v1",
+  "@id": "https://github.com/nubis-weather/k8s-policies/security/accepted-risks/valkey.json",
+  "author": "platform-team",
+  "timestamp": "2027-01-01T00:00:00Z",
+  "version": 1,
+  "accepted_risks": [
+    {
+      "vulnerability": { "name": "CVE-2026-151128" },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=docker.io/valkey/valkey",
+          "subcomponents": [
+            { "@id": "pkg:deb/debian/perl-base" }
+          ]
+        }
+      ],
+      "reason": "No fixed perl-base is available for Debian 13 (scan state not-fixed, CVSS 9.8). Accepted until the end of January 2027; re-assess when a fixed perl-base ships or the risk expires.",
+      "expires": "2027-02-01T00:00:00Z"
+    },
+    {
+      "vulnerability": { "name": "CVE-2026-151129" },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=docker.io/valkey/valkey",
+          "subcomponents": [
+            { "@id": "pkg:deb/debian/perl-base" }
+          ]
+        }
+      ],
+      "reason": "No fixed perl-base is available for Debian 13 (scan state not-fixed, CVSS 9.1). Accepted until the end of January 2027; re-assess when a fixed perl-base ships or the risk expires.",
+      "expires": "2027-02-01T00:00:00Z"
+    }
+  ]
+}
