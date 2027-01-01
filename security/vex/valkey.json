@@ -1,0 +1,23 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/nubis-weather/k8s-policies/security/vex/valkey.json",
+  "author": "platform-team",
+  "timestamp": "2027-01-01T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": { "name": "CVE-2026-119586" },
+      "products": [
+        {
+          "@id": "pkg:oci/valkey?repository_url=docker.io/valkey/valkey",
+          "subcomponents": [
+            { "@id": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2" }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Valkey does not use SQLite."
+    }
+  ]
+}
